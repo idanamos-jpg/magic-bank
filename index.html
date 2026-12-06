@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6755db">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="קופת הקסם">
+<title>קופת הקסם</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--bg1:#e4f8ff;--bg2:#fff2d5;--card:#fff;--ink:#1c2a3f;--muted:#4b5b70;--vio:#6755db;--teal:#137a68;--red:#c2410c;--line:#cbd5e1;--soft:#f1eeff;--c0:#178a5c;--c1:#6755db;--c2:#d1416f;--fs:26px}
+body[data-age="6"]{--fs:30px}body[data-age="4"]{--fs:34px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:linear-gradient(150deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:var(--fs)/1.7 "Noto Sans Hebrew",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:680px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom))}
+h1{text-align:center;font-size:1.35em;line-height:1.35;margin:4px 0;text-wrap:balance}
+h2{font-size:1.1em;line-height:1.4;margin:0 0 10px}
+.card{background:var(--card);border-radius:28px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #526d8622}
+button,input{font:inherit;border-radius:18px;padding:12px 16px;min-height:64px;border:2px solid var(--line);color:inherit;background:#fff}
+input{width:100%;font-size:26px}
+button{background:var(--vio);color:#fff;border:0;cursor:pointer;margin:4px;font-weight:800}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:4px solid #f8b82c;outline-offset:2px}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+.small{color:var(--muted);font-size:max(19px,.68em);line-height:1.6}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0}
+.num{white-space:nowrap;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.pos{color:var(--teal)}.neg{color:var(--red)}
+.hidden{display:none!important}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin:0 -4px}.choices button{flex:1 1 28%;font-size:max(22px,.8em);padding:10px 6px;line-height:1.35}
+.choices button.sel{box-shadow:inset 0 0 0 5px #ffffffc0,0 0 0 3px var(--ink)}
+body[data-age="4"] .a6,body[data-age="4"] .a8,body[data-age="6"] .a8{display:none!important}
+body:not([data-age="4"]) .only4,body:not([data-age="6"]) .only6,body[data-age="8"] .y{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-age="8">
+<main>
+
+<style>
+.pig{text-align:center;font-size:2.8em;line-height:1.1;animation:bob 3s ease-in-out infinite;cursor:pointer;user-select:none}
+body[data-age="4"] .pig{font-size:4em}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.balance{text-align:center;font-size:2.1em;font-weight:800;color:var(--teal);line-height:1.2}
+body[data-age="4"] .balance{font-size:2.4em}
+.mood{text-align:center;font-weight:700;margin:8px 0}
+.coins{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:1.2em;margin:8px 0}
+.sync{display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;color:var(--muted);margin-top:8px}
+.dot{width:14px;height:14px;border-radius:50%;background:#94a3b8;flex:none}.dot.on{background:#22c55e}
+.adds{display:flex;flex-wrap:wrap;margin:10px -4px 0}.adds button{flex:1 1 28%;white-space:nowrap;padding:10px 4px}
+.say{display:block;margin:10px auto 0;background:#f8b82c;color:#1c2a3f;min-width:70%}
+.coin{position:fixed;font-size:48px;pointer-events:none;animation:drop 1s ease-in forwards;z-index:5}
+@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(150px) scale(.4);opacity:0}}
+</style>
+<h1 id="title">✨ קֻפַּת הַקֶּסֶם ✨</h1>
+<div class="pig" id="pig" role="button" tabindex="0" aria-label="חֲזִיר">🐷🪙</div>
+<section class="card">
+  <div style="text-align:center">כַּמָּה כֶּסֶף יֵשׁ בַּקֻּפָּה?</div>
+  <div class="balance num" id="balance">₪0</div>
+  <div class="coins only4" id="coins"></div>
+  <div class="small only4" style="text-align:center">כָּל 🪙 = 10 ₪</div>
+  <div class="mood y" id="mood"></div>
+  <div class="a8">
+    <div class="stat"><span>שַׂמְנוּ בַּקֻּפָּה</span><span class="num" id="put">₪0</span></div>
+    <div class="stat"><span>הָרֶוַח אוֹ הַהֶפְסֵד</span><span class="num" id="gain">₪0</span></div>
+  </div>
+  <button class="say y" id="say">🔊 תַּגִּיד לִי כַּמָּה יֵשׁ</button>
+  <div class="adds">
+    <button data-add="10">+10 ₪</button>
+    <button data-add="20">+20 ₪</button>
+    <button data-add="50">+50 ₪</button>
+  </div>
+  <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt"></span></div>
+</section>
+
+<style>
+.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:2px dashed var(--line)}
+.tr:last-child{border:0}
+.tr .ic{font-size:1.4em}
+.tr .nm{font-weight:800}
+.tr .sub{grid-column:2/4;font-size:max(19px,.68em);color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+</style>
+<section class="card a6">
+  <h2>🧺 אֵיפֹה הַכֶּסֶף שֶׁלִּי?</h2>
+  <div id="mine"></div>
+  <p id="priceDate" class="small" style="margin:8px 0 0"></p>
+</section>
+
+<style>
+#explain{min-height:3.4em;margin:12px 0}
+.fig{position:relative;height:180px;margin:6px 0 2px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:grid;grid-template-columns:3.4em minmax(0,1fr) 4.2em;align-items:center;gap:8px;margin:8px 0}.bar .lab{font-size:20px;font-weight:800;direction:ltr;text-align:left;white-space:nowrap}
+.bar .yr{font-size:20px;font-weight:800;direction:ltr;text-align:center}
+.track{position:relative;height:46px;background:var(--soft);border-radius:12px;overflow:hidden;direction:ltr}
+.track .mid{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--line)}
+.track .fill{position:absolute;top:7px;bottom:7px;border-radius:8px}
+</style>
+<section class="card a8">
+  <h2>🎢 אֵיזֶה מַסְלוּל?</h2>
+  <div class="choices" id="pick">
+    <button data-tr="0" style="background:var(--c0)">🌱 רָגוּעַ</button>
+    <button data-tr="1" style="background:var(--c1)">🚲 מְאֻזָּן</button>
+    <button data-tr="2" style="background:var(--c2)">🚀 הַרְפַּתְקָנִי</button>
+  </div>
+  <p id="explain"></p>
+  <div id="sparkWrap" class="hidden">
+    <div style="font-weight:800" id="sparkHead"></div>
+    <div class="fig"><svg id="spark" aria-hidden="true"></svg></div>
+  </div>
+  <div style="font-weight:800;margin-top:10px">כָּכָה הָיָה בְּכָל שָׁנָה:</div>
+  <div id="bars"></div>
+  <p class="small" style="margin:6px 0 0">פַּס יָמִינָה = עָלָה, שְׂמֹאלָה = יָרַד. תְּשׁוּאָה אֲמִתִּית, כּוֹלֵל רִבִּית וְדִיבִידֶנְדִּים, בְּדוֹלָרִים.</p>
+</section>
+
+<section class="card a8">
+  <h2>⏰ מְכוֹנַת הַזְּמַן</h2>
+  <p style="margin-top:0">אִלּוּ שַׂמְנוּ <b>100 ₪</b> לִפְנֵי…</p>
+  <div class="choices" id="yrs">
+    <button data-y="1">שָׁנָה</button>
+    <button data-y="3">3 שָׁנִים</button>
+    <button data-y="5">5 שָׁנִים</button>
+  </div>
+  <p id="tmHead" style="margin:14px 0 4px;font-weight:800"></p>
+  <div id="future"></div>
+  <p class="small">אֵלֶּה מִסְפָּרִים אֲמִתִּיִּים מֵהֶעָבָר. הֶעָבָר לֹא מַבְטִיחַ מָה יִהְיֶה בֶּעָתִיד.</p>
+</section>
+
+<style>
+#log{list-style:none;padding:0;margin:6px 0 0;max-height:360px;overflow:auto}
+#log li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:max(21px,.8em)}
+</style>
+<section class="card a6">
+  <h2>📒 מָה קָרָה בַּקֻּפָּה</h2>
+  <ul id="log"></ul>
+  <p id="logEmpty" style="margin:0">עוֹד אֵין כְּלוּם. בּוֹא נַכְנִיס אֶת הַמַּטְבֵּעַ הָרִאשׁוֹן!</p>
+</section>
+
+<style>
+#parent{font-size:24px}
+#parent h3{font-size:24px;margin:22px 0 6px;border-top:2px solid var(--line);padding-top:16px}
+#parent h3:first-child{border:0;margin-top:8px;padding-top:0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px -4px}
+.row input{flex:1 1 180px;margin:4px}
+.warn{background:#fff5dd;padding:14px;border-radius:14px;margin-top:12px}
+#qr{display:flex;justify-content:center;margin:10px 0}#qr img,#qr canvas{background:#fff;padding:10px;border-radius:12px}
+.link{direction:ltr;word-break:break-all;font-size:18px;background:var(--soft);padding:10px;border-radius:12px}
+</style>
+<section class="card">
+  <h2>🔐 פִּנַּת הַהוֹרֶה</h2>
+  <button id="openParent" style="width:100%">פתיחת פינת ההורה</button>
+  <div id="parent" class="hidden">
+    <h3>רמה לפי גיל (במכשיר הזה)</h3>
+    <div class="choices" id="ageSel">
+      <button data-age="4">🐣 4–5</button>
+      <button data-age="6">🐥 6–7</button>
+      <button data-age="8">🦉 8+</button>
+    </div>
+    <p class="small" style="margin:6px 0 0">4–5: חזיר, מטבעות וקול. 6–7: גם המסלולים והיסטוריה. 8+: הכול, כולל גרפים ומכונת הזמן.</p>
+
+    <h3>שם הילד</h3>
+    <div class="row"><input id="kidName" maxlength="20" placeholder="למשל: שקד"><button id="saveName">שמירה</button></div>
+
+    <h3>משיכה (כשמוציאים כסף מהקופה)</h3>
+    <div class="choices" id="wdTr">
+      <button data-tr="0" style="background:var(--c0)">🌱 רגוע</button>
+      <button data-tr="1" style="background:var(--c1)">🚲 מאוזן</button>
+      <button data-tr="2" style="background:var(--c2)">🚀 הרפתקני</button>
+    </div>
+    <div class="row"><input id="wdAmt" type="number" min="0" step="1" inputmode="decimal" placeholder="סכום בשקלים"><button id="doWd">משיכה</button></div>
+
+    <h3>החלפת קוד הורה</h3>
+    <div class="row"><input id="newCode" type="password" inputmode="numeric" autocomplete="off" placeholder="4 ספרות לפחות"><button id="saveCode">שמירה</button></div>
+
+    <h3>חיבור בין מכשירים</h3>
+    <div id="famNoCfg" class="small">הסנכרון בין מכשירים עוד לא הוגדר (צריך להדביק את פרטי Firebase בקובץ config.js — ראו README). בינתיים הקופה נשמרת רק במכשיר הזה.</div>
+    <div id="famOff" class="hidden">
+      <p style="margin:0">הקופה נשמרת עכשיו רק במכשיר הזה.</p>
+      <button id="famCreate" style="width:100%">יצירת קופה משפחתית משותפת</button>
+    </div>
+    <div id="famOn" class="hidden">
+      <p style="margin:0">✅ הקופה משותפת. כדי לחבר מכשיר נוסף, סרקו את הקוד או שלחו את הקישור ופתחו אותו במכשיר השני:</p>
+      <div id="qr"></div>
+      <div class="link" id="famLink"></div>
+      <div class="row"><button id="famCopy">העתקת קישור</button><button id="famShare">שליחה</button><button class="ghost" id="famLeave">ניתוק המכשיר הזה</button></div>
+    </div>
+
+    <h3>עוד</h3>
+    <div class="row"><button class="ghost" id="reset">איפוס הקופה</button><button class="ghost" id="closeParent">סגירה</button></div>
+    <div class="warn small">
+      כל הפקדה נקנית במסלול שנבחר לפי מחיר הבורסה האחרון, והשווי זז עם המדד. המחירים מתעדכנים אוטומטית אחרי כל יום מסחר בארה"ב.
+      רגוע = קרן אג"ח ארה"ב (AGG), מאוזן = S&amp;P 500, הרפתקני = נאסד"ק 100. החישוב לפי אחוז השינוי בדולרים, בלי שער חליפין ובלי עמלות.
+      זו קופת לימוד: הכסף האמיתי נשמר אצל ההורה. קוד ההורה הוא נעילת ילדים, לא אבטחה. כל מי שיש לו את הקישור המשפחתי יכול לראות את הקופה.
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:#0f172a99;display:grid;place-items:center;padding:16px;z-index:10}
+.dlg .box{background:var(--card);border-radius:26px;padding:22px;width:min(500px,100%);box-shadow:0 20px 50px #0004;max-height:94vh;overflow:auto;font-size:26px}
+.dlg p{margin:0 0 12px}
+#dErr{color:var(--red);font-size:20px;min-height:1.4em;margin:6px 0}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:fit-content;max-width:92vw;background:var(--ink);color:#fff;padding:14px 24px;border-radius:999px;font-size:24px;z-index:11;text-align:center}
+</style>
+<div class="dlg hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dMsg">
+  <div class="box">
+    <p id="dMsg"></p>
+    <div id="dTrWrap" class="hidden">
+      <p style="margin:0 0 6px">לְאֵיזֶה מַסְלוּל?</p>
+      <div class="choices" id="dTr">
+        <button data-tr="0" style="background:var(--c0)">🌱 רָגוּעַ</button>
+        <button data-tr="1" style="background:var(--c1)">🚲 מְאֻזָּן</button>
+        <button data-tr="2" style="background:var(--c2)">🚀 הַרְפַּתְקָנִי</button>
+      </div>
+      <p style="margin:12px 0 6px">קוֹד הוֹרֶה:</p>
+    </div>
+    <input id="dIn" type="password" inputmode="numeric" autocomplete="off" class="hidden">
+    <div id="dErr"></div>
+    <div class="row"><button id="dOk">אִישׁוּר</button><button class="ghost" id="dNo">בִּטּוּל</button></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('he-IL',{style:'currency',currency:'ILS',maximumFractionDigits:2});
+const pct=n=>(n>0?'+':'')+n.toLocaleString('he-IL',{maximumFractionDigits:1})+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS=['calm','mid','adv'];
+const TR=[
+ {icon:'🌱',name:'רָגוּעַ',desc:'אִגְּרוֹת חוֹב: מַלְוִים כֶּסֶף לַמֶּמְשָׁלָה וְלַחֲבָרוֹת גְּדוֹלוֹת. זָז לְאַט, אֲבָל גַּם כָּאן אֶפְשָׁר לְהַפְסִיד.'},
+ {icon:'🚲',name:'מְאֻזָּן',desc:'500 הַחֲבָרוֹת הַגְּדוֹלוֹת בְּאַמֶרִיקָה. יֵשׁ עֲלִיּוֹת וִירִידוֹת, לִפְעָמִים קְטַנּוֹת וְלִפְעָמִים גְּדוֹלוֹת.'},
+ {icon:'🚀',name:'הַרְפַּתְקָנִי',desc:'100 חַבְרוֹת הַטֶּכְנוֹלוֹגְיָה הַגְּדוֹלוֹת. הַכֶּסֶף יָכוֹל לַעֲלוֹת הַרְבֵּה, וְגַם לִפֹּל חָזָק.'}
+];
+/* Real calendar-year total returns (%), USD. AGG: iShares. S&P 500 TR, Nasdaq-100 TR: index providers. */
+const YEARS=[2021,2022,2023,2024,2025];
+const RET=[[-1.67,-13.06,5.58,1.37,7.19],[28.71,-18.11,26.29,25.02,17.9],[27.51,-32.38,55.13,25.88,21.0]];
+const COL=['var(--c0)','var(--c1)','var(--c2)'];
+
+/* ---------- device settings ---------- */
+let dev={age:'8',tr:1,y:1,fid:''};
+try{Object.assign(dev,JSON.parse(localStorage.getItem('mb-dev'))||{})}catch(e){}
+const saveDev=()=>{try{localStorage.setItem('mb-dev',JSON.stringify(dev))}catch(e){}};
+const hm=location.hash.match(/^#f=([A-Za-z0-9]{24,64})$/);
+if(hm){dev.fid=hm[1];saveDev();history.replaceState(null,'',location.pathname+location.search)}
+
+/* ---------- state ---------- */
+const empty=()=>({name:'',units:{calm:0,mid:0,adv:0},put:{calm:0,mid:0,adv:0},log:[],code:'1234'});
+const norm=d=>{const o=Object.assign(empty(),JSON.parse(JSON.stringify(d||{})));o.units=Object.assign({calm:0,mid:0,adv:0},o.units);o.put=Object.assign({calm:0,mid:0,adv:0},o.put);if(!Array.isArray(o.log))o.log=[];return o};
+let bank=empty();
+try{bank=norm(JSON.parse(localStorage.getItem('mb-state')))}catch(e){}
+let market=null,ref=null,mode='local',first=true,lastTotal=null;
+
+const price=i=>market&&market.tracks&&market.tracks[KEYS[i]]&&Number(market.tracks[KEYS[i]].p)||0;
+const val=i=>(Number(bank.units[KEYS[i]])||0)*price(i);
+const total=()=>KEYS.reduce((s,k,i)=>s+val(i),0);
+const putSum=()=>KEYS.reduce((s,k)=>s+(Number(bank.put[k])||0),0);
+const dstr=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+'.'+(+m[2])+'.'+m[1]:''};
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hidden'),2800)}
+function coinRain(el){const r=el?el.getBoundingClientRect():{left:innerWidth/2-24,top:120,width:48};for(let i=0;i<5;i++){const c=document.createElement('div');c.className='coin';c.textContent='🪙';c.style.left=(r.left+r.width/2-24+(i-2)*30)+'px';c.style.top=(r.top-10)+'px';c.style.animationDelay=(i*.1)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),1600)}}
+
+/* ---------- speech ---------- */
+function speak(t){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9;const v=s.getVoices().find(v=>/^he|^iw/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}}
+if(!('speechSynthesis' in window))$('say').classList.add('hidden');
+
+/* ---------- dialog ---------- */
+let dTr=1;
+function markSel(id,n){document.querySelectorAll('#'+id+' button').forEach(b=>{const v=b.dataset.tr??b.dataset.y??b.dataset.age;const on=String(v)===String(n);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)})}
+function ask(msg,opt={}){
+  return new Promise(res=>{
+    const d=$('dlg'),inp=$('dIn');
+    $('dMsg').textContent=msg;$('dErr').textContent='';
+    inp.value='';inp.classList.toggle('hidden',!opt.input);
+    $('dTrWrap').classList.toggle('hidden',!opt.track);
+    if(opt.track){dTr=dev.tr;markSel('dTr',dTr)}
+    d.classList.remove('hidden');(opt.input?inp:$('dOk')).focus();
+    const done=v=>{d.classList.add('hidden');$('dOk').onclick=$('dNo').onclick=inp.onkeydown=d.onkeydown=null;res(v)};
+    const ok=()=>{if(opt.check&&!opt.check(inp.value)){$('dErr').textContent=opt.err||'לֹא נָכוֹן, נַסֵּה שׁוּב';inp.select();return}done(opt.track?{tr:dTr}:true)};
+    $('dOk').onclick=ok;$('dNo').onclick=()=>done(null);
+    inp.onkeydown=e=>{if(e.key==='Enter')ok()};
+    d.onkeydown=e=>{if(e.key==='Escape')done(null)};
+  });
+}
+document.querySelectorAll('#dTr button').forEach(b=>b.addEventListener('click',()=>{dTr=+b.dataset.tr;markSel('dTr',dTr)}));
+const codeOk=v=>v===String(bank.code||'1234');
+
+/* ---------- saving (local or family) ---------- */
+let chain=Promise.resolve();
+function save(next){
+  bank=norm(next);render();
+  try{localStorage.setItem('mb-state',JSON.stringify(bank))}catch(e){}
+  if(mode!=='family'||!ref)return Promise.resolve(true);
+  const data=JSON.parse(JSON.stringify(bank));
+  const p=chain.then(()=>ref.set(data)).then(()=>true,()=>{toast('השמירה נכשלה, בדקו חיבור לאינטרנט');return false});
+  chain=p;return p;
+}
+const clone=()=>JSON.parse(JSON.stringify(bank));
+const stamp=(o,k,tr,amt)=>{o.log=[{t:Date.now(),k,tr,amt},...(o.log||[])].slice(0,150)};
+
+async function add(n,btn){
+  if(!price(0)&&!price(1)&&!price(2)){toast('אֵין עֲדַיִן מְחִירֵי בּוּרְסָה');return}
+  const r=await ask('הוֹרֶה: לְאַשֵּׁר שֶׁנִּכְנְסוּ '+n+' ₪ אֲמִתִּיִּים?',{input:true,track:true,check:codeOk,err:'קוֹד לֹא נָכוֹן'});
+  if(!r)return;
+  const p=price(r.tr);if(!p){toast('אֵין מְחִיר לַמַּסְלוּל הַזֶּה');return}
+  dev.tr=r.tr;saveDev();
+  const o=clone(),k=KEYS[r.tr];
+  o.units[k]=(Number(o.units[k])||0)+n/p;o.put[k]=(Number(o.put[k])||0)+n;stamp(o,'dep',r.tr,n);
+  lastTotal=total()+n;
+  if(await save(o)){coinRain(btn);toast('יֵשׁ! נִכְנְסוּ '+fmt(n)+' לַקֻּפָּה 🎉');if(dev.age!=='8')speak('יש! נכנסו '+n+' שקלים לקופה')}
+}
+let wdTr=1;
+document.querySelectorAll('#wdTr button').forEach(b=>b.addEventListener('click',()=>{wdTr=+b.dataset.tr;markSel('wdTr',wdTr)}));
+async function withdraw(){
+  const n=Number($('wdAmt').value),v=val(wdTr),k=KEYS[wdTr];
+  if(!(n>0)){toast('נא להזין סכום');return}
+  if(n>v+0.005){toast('יש במסלול הזה רק '+fmt(v));return}
+  const o=clone(),frac=v?n/v:0;
+  o.units[k]=Math.max(0,(Number(o.units[k])||0)*(1-frac));o.put[k]=Math.max(0,(Number(o.put[k])||0)*(1-frac));
+  stamp(o,'wd',wdTr,n);lastTotal=total()-n;
+  if(await save(o)){$('wdAmt').value='';toast('נמשכו '+fmt(n))}
+}
+
+/* ---------- render ---------- */
+function setNum(el,n,signed){el.textContent=(signed&&n>0?'+':'')+fmt(n);el.className='num'+(signed?(n>0.004?' pos':n<-0.004?' neg':''):'')}
+function render(){
+  document.body.dataset.age=dev.age;
+  const T=total(),P=putSum(),G=T-P,name=(bank.name||'').trim();
+  $('title').textContent='✨ קֻפַּת הַקֶּסֶם'+(name?' שֶׁל '+name:'')+' ✨';
+  document.title='קופת הקסם'+(name?' של '+name:'');
+  $('balance').textContent=fmt(T);setNum($('put'),P);setNum($('gain'),G,true);
+  /* young: coins + mood */
+  const nC=Math.floor(T/10);
+  $('coins').innerHTML=nC?'<span>🪙</span>'.repeat(Math.min(nC,40))+(nC>40?'<span>➕</span>':''):'';
+  $('mood').className='mood y '+(G>0.5?'pos':G<-0.5?'neg':'');
+  $('mood').textContent=P<=0?'הַקֻּפָּה מְחַכָּה לַמַּטְבֵּעַ הָרִאשׁוֹן 🐷'
+    :G>0.5?(dev.age==='4'?'הַכֶּסֶף גָּדַל! 😊':'⬆️ הַכֶּסֶף גָּדַל בְּ־'+fmt(G)+' 😊')
+    :G<-0.5?(dev.age==='4'?'הַכֶּסֶף יָרַד קְצָת. זֶה קוֹרֶה 🙂':'⬇️ הַכֶּסֶף יָרַד בְּ־'+fmt(-G)+'. זֶה קוֹרֶה, וְהוּא יָכוֹל לַעֲלוֹת שׁוּב 🙂')
+    :'הַכֶּסֶף שׁוֹמֵר עַל עַצְמוֹ 🙂';
+  /* tracks */
+  $('mine').innerHTML=TR.map((t,i)=>{
+    const k=KEYS[i],v=val(i),pt=Number(bank.put[k])||0,m=market&&market.tracks&&market.tracks[k];
+    const ch=m&&m.prev?(m.p/m.prev-1)*100:null;
+    return '<div class="tr"><span class="ic">'+t.icon+'</span><span class="nm">'+t.name+'</span><span class="num">'+fmt(v)+'</span>'+
+      '<div class="sub a8"><span>שַׂמְנוּ '+fmt(pt)+(pt?' · <b class="'+(v-pt>=0?'pos':'neg')+'" style="direction:ltr;unicode-bidi:isolate">'+(v-pt>0?'+':'')+fmt(v-pt)+'</b>':'')+'</span>'+
+      (ch!==null?'<span>בַּיּוֹם הָאַחֲרוֹן: <b class="'+(ch>=0?'pos':'neg')+'" style="direction:ltr;unicode-bidi:isolate">'+pct(ch)+'</b></span>':'')+'</div></div>';
+  }).join('');
+  $('priceDate').textContent=market&&market.updated?'מְחִירֵי הַבּוּרְסָה מִתַּאֲרִיךְ '+dstr(market.updated):'';
+  markSel('pick',dev.tr);
+  $('explain').textContent=TR[dev.tr].desc;
+  const r=RET[dev.tr],max=Math.max(...RET.flat().map(Math.abs));
+  $('bars').innerHTML=YEARS.map((y,j)=>{
+    const x=r[j],w=Math.abs(x)/max*48,pos=x>=0;
+    return '<div class="bar"><span class="yr">'+y+'</span><div class="track"><span class="mid"></span>'+
+      '<span class="fill" style="background:'+(pos?COL[dev.tr]:'var(--red)')+';left:'+(pos?50:50-w)+'%;width:'+w+'%"></span></div>'+
+      '<span class="lab '+(pos?'pos':'neg')+'">'+pct(x)+'</span></div>';
+  }).join('');
+  drawSpark();
+  markSel('yrs',dev.y);
+  $('tmHead').textContent='מִתְּחִלַּת '+YEARS[YEARS.length-dev.y]+' וְעַד סוֹף 2025, הָיוּ לָנוּ:';
+  $('future').innerHTML=TR.map((t,i)=>{
+    const f=RET[i].slice(-dev.y).reduce((a,x)=>a*(1+x/100),1)*100;
+    return '<div class="stat"><span>'+t.icon+' '+t.name+'</span><span class="num '+(f>=100?'pos':'neg')+'">'+fmt(f)+'</span></div>';
+  }).join('');
+  const L=bank.log;
+  $('log').innerHTML=L.map(l=>{
+    const d=new Date(Number(l.t)||0).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'});
+    const t=TR[Number(l.tr)]||TR[0],a=Number(l.amt)||0,dep=l.k==='dep';
+    return '<li><span>'+esc(d)+' · '+(dep?'הַפְקָדָה':'מְשִׁיכָה')+' '+t.icon+'</span><b class="num '+(dep?'pos':'neg')+'">'+(dep?'+':'−')+fmt(a)+'</b></li>';
+  }).join('');
+  $('logEmpty').classList.toggle('hidden',L.length>0);
+  markSel('ageSel',dev.age);
+  renderFamily();
+}
+function drawSpark(){
+  const m=market&&market.tracks&&market.tracks[KEYS[dev.tr]],h=m&&Array.isArray(m.hist)?m.hist.filter(x=>Array.isArray(x)&&Number(x[1])>0):[];
+  $('sparkWrap').classList.toggle('hidden',h.length<5||dev.age!=='8');
+  if(h.length<5)return;
+  const s=$('spark'),W=s.clientWidth||600,H=s.clientHeight||180,v=h.map(x=>+x[1]),lo=Math.min(...v),hi=Math.max(...v),pad=10;
+  const X=i=>W-pad-(i/(v.length-1))*(W-2*pad); /* RTL: newest on the left? keep time flowing right-to-left */
+  const Y=y=>H-pad-((y-lo)/((hi-lo)||1))*(H-2*pad);
+  const d=v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join(' ');
+  const ch=(v[v.length-1]/v[0]-1)*100;
+  s.innerHTML='<path d="'+d+' L'+X(v.length-1)+' '+H+' L'+X(0)+' '+H+' Z" fill="'+COL[dev.tr]+'" opacity=".12"/><path d="'+d+'" fill="none" stroke="'+COL[dev.tr]+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+  $('sparkHead').innerHTML='בַּשָּׁנָה הָאַחֲרוֹנָה: <span class="num '+(ch>=0?'pos':'neg')+'">'+pct(ch)+'</span>';
+}
+new ResizeObserver(()=>{if(dev.age==='8')drawSpark()}).observe($('spark'));
+function setSync(on,txt){$('dot').classList.toggle('on',on);$('syncTxt').textContent=txt}
+
+/* ---------- family link ---------- */
+const famUrl=()=>location.origin+location.pathname+'#f='+dev.fid;
+let qrDone='';
+function renderFamily(){
+  const cfg=!!window.MAGIC_FIREBASE;
+  $('famNoCfg').classList.toggle('hidden',cfg);
+  $('famOff').classList.toggle('hidden',!cfg||!!dev.fid);
+  $('famOn').classList.toggle('hidden',!cfg||!dev.fid);
+  if(cfg&&dev.fid&&!$('parent').classList.contains('hidden')){
+    $('famLink').textContent=famUrl();
+    if(qrDone!==dev.fid&&window.QRCode){$('qr').innerHTML='';new QRCode($('qr'),{text:famUrl(),width:220,height:220});qrDone=dev.fid}
+  }
+}
+function rid(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%56]).join('')}
+async function famCreate(){
+  if(!window.MAGIC_FIREBASE)return;
+  dev.fid=rid();saveDev();
+  await connect(true);
+  toast('נוצרה קופה משפחתית');render();
+}
+async function famLeave(){
+  if(!await ask('לנתק את המכשיר הזה מהקופה המשפחתית? הקופה עצמה לא תימחק.'))return;
+  dev.fid='';saveDev();if(unsub)unsub();unsub=null;ref=null;mode='local';setSync(false,'נִשְׁמָר רַק בַּמַּכְשִׁיר הַזֶּה');render();
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>add(+b.dataset.add,b)));
+document.querySelectorAll('#pick button').forEach(b=>b.addEventListener('click',()=>{dev.tr=+b.dataset.tr;saveDev();render()}));
+document.querySelectorAll('#yrs button').forEach(b=>b.addEventListener('click',()=>{dev.y=+b.dataset.y;saveDev();render()}));
+document.querySelectorAll('#ageSel button').forEach(b=>b.addEventListener('click',()=>{dev.age=b.dataset.age;saveDev();render();toast('הרמה עודכנה')}));
+$('openParent').addEventListener('click',async()=>{
+  if(await ask('קוֹד הוֹרֶה:',{input:true,check:codeOk,err:'קוֹד לֹא נָכוֹן'})){
+    $('parent').classList.remove('hidden');$('openParent').classList.add('hidden');$('kidName').value=bank.name||'';markSel('wdTr',wdTr);
+    if(window.MAGIC_FIREBASE&&!window.QRCode)loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(renderFamily,()=>{});
+    renderFamily();
+  }
+});
+$('closeParent').addEventListener('click',()=>{$('parent').classList.add('hidden');$('openParent').classList.remove('hidden')});
+$('doWd').addEventListener('click',withdraw);
+$('saveName').addEventListener('click',async()=>{const o=clone();o.name=$('kidName').value.trim().slice(0,20);if(await save(o))toast('השם נשמר')});
+$('saveCode').addEventListener('click',async()=>{const v=$('newCode').value.trim();if(!/^\d{4,}$/.test(v)){toast('הקוד צריך להיות 4 ספרות לפחות');return}const o=clone();o.code=v;if(await save(o)){$('newCode').value='';toast('הקוד הוחלף')}});
+$('reset').addEventListener('click',async()=>{if(!await ask('למחוק את כל הקופה? זה יימחק בכל המכשירים המחוברים.'))return;const o=empty();o.code=bank.code||'1234';o.name=bank.name||'';lastTotal=0;if(await save(o))toast('הקופה אופסה')});
+$('famCreate').addEventListener('click',famCreate);
+$('famLeave').addEventListener('click',famLeave);
+$('famCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(famUrl());toast('הקישור הועתק')}catch(e){toast('לא הצלחתי להעתיק — סמנו את הקישור ידנית')}});
+$('famShare').addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title:'קופת הקסם',text:'הקישור לקופה המשפחתית:',url:famUrl()})}catch(e){}}else{try{await navigator.clipboard.writeText(famUrl());toast('הקישור הועתק')}catch(e){}}});
+const sayIt=()=>{const T=Math.round(total());speak(T>0?'יש לך בקופה '+T+' שקלים':'הקופה עוד ריקה. בוא נכניס מטבע!')};
+$('say').addEventListener('click',sayIt);
+const oink=()=>{const T=total();toast(T>0?'אוֹינְק! יֵשׁ לִי '+fmt(T)+' 🐷':'אוֹינְק! אֲנִי רָעֵב לְמַטְבְּעוֹת 🐷');if(dev.age!=='8')sayIt()};
+$('pig').addEventListener('click',oink);$('pig').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')oink()});
+
+/* ---------- prices ---------- */
+async function loadPrices(){
+  try{const r=await fetch('prices.json?t='+Date.now(),{cache:'no-store'});if(r.ok){market=await r.json();try{localStorage.setItem('mb-prices',JSON.stringify(market))}catch(e){}}}
+  catch(e){if(!market){try{market=JSON.parse(localStorage.getItem('mb-prices'))}catch(_){}}}
+  render();
+}
+
+/* ---------- family sync (Firebase) ---------- */
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let fs=null,unsub=null;
+async function connect(pushLocal){
+  if(!window.MAGIC_FIREBASE||!dev.fid){mode='local';setSync(false,'נִשְׁמָר רַק בַּמַּכְשִׁיר הַזֶּה');return}
+  setSync(false,'מִתְחַבֵּר…');
+  try{
+    if(!window.firebase){
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+    }
+    if(!fs){firebase.initializeApp(window.MAGIC_FIREBASE);fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}}
+  }catch(e){mode='local';setSync(false,'אֵין חִבּוּר — נִשְׁמָר בַּמַּכְשִׁיר');return}
+  ref=fs.collection('families').doc(dev.fid);mode='family';
+  if(pushLocal){await ref.set(JSON.parse(JSON.stringify(bank))).catch(()=>toast('יצירת הקופה המשפחתית נכשלה'))}
+  if(unsub)unsub();first=true;
+  unsub=ref.onSnapshot({includeMetadataChanges:true},s=>{
+    if(s.exists){bank=norm(s.data());try{localStorage.setItem('mb-state',JSON.stringify(bank))}catch(e){}}
+    setSync(!s.metadata.fromCache,s.metadata.fromCache?'אֵין אִינְטֶרְנֶט — מַצִּיג מָה שֶׁנִּשְׁמַר':'מְחֻבָּר — מִתְעַדְכֵּן בְּכָל הַמַּכְשִׁירִים');
+    const T=total();
+    if(!first&&!s.metadata.hasPendingWrites&&lastTotal!==null&&bank.log[0]&&bank.log[0].k==='dep'&&T>lastTotal+0.01){
+      coinRain($('balance'));toast('כֶּסֶף חָדָשׁ נִכְנַס! 🎉');if(dev.age!=='8')speak('כסף חדש נכנס לקופה!')}
+    first=false;lastTotal=T;render();
+  },()=>setSync(false,'הַחִבּוּר נִכְשַׁל — נִשְׁמָר בַּמַּכְשִׁיר'));
+}
+
+render();
+loadPrices();setInterval(loadPrices,30*60*1000);
+connect(false);
+lastTotal=total();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

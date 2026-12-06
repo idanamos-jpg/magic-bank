@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // כל משפחה היא מסמך אחד עם מזהה ארוך ואקראי (נוצר באפליקציה).
+    match /families/{fid} {
+      allow read, write: if fid.size() >= 24;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
